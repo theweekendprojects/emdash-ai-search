@@ -17,4 +17,4 @@ Notes for agents and maintainers. The README is for users.
 - A new or re-added trusted publisher expires if its first publish does not succeed within 2 days.
 - Publishing by hand still works: `npm login` (browser + security key; the account uses security keys, so there is
   no OTP code), then `npm publish`. Prefer the workflow, which adds provenance.
-- Pushes to `main` run the same install, typecheck and self-check without publishing (this repo has no other CI).
+- Pushes to `main` and pull requests run the same install, typecheck and self-check without publishing (this repo has no other CI).

@@ -1,12 +1,13 @@
 # Publishes to npm with trusted publishing (OIDC): no npm token is stored anywhere.
 # Trigger: push a tag that matches package.json, e.g. `npm version patch && git push --follow-tags`.
 # npm side: package Settings -> Trusted publishing -> GitHub Actions, workflow `publish.yml`, allow `npm publish`.
-# Pushes to main run the same checks without publishing (this repo has no other CI).
+# Pushes to main and pull requests (incl. Dependabot) run the same checks without publishing (no other CI here).
 name: Publish
 on:
   push:
     branches: [main]
     tags: ["v*"]
+  pull_request:
 permissions:
   contents: read
   id-token: write
