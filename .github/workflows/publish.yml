@@ -1,0 +1,37 @@
+# Publishes to npm with trusted publishing (OIDC): no npm token is stored anywhere.
+# Trigger: push a tag that matches package.json, e.g. `npm version patch && git push --follow-tags`.
+# npm side: package Settings -> Trusted publishing -> GitHub Actions, workflow `publish.yml`, allow `npm publish`.
+# Pushes to main run the same checks without publishing (this repo has no other CI).
+name: Publish
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      # Node 24 bundles npm 11 (trusted publishing needs npm >= 11.5.1).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Tag must match package.json version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      # ponytail: the darwin-x64 rolldown binding is a dev-machine pin (Intel Mac) and cannot install on Linux,
+      # so CI drops it before installing. Remove this step if that devDependency goes away.
+      - run: npm pkg delete "devDependencies.@rolldown/binding-darwin-x64"
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm test
+      # npm (not pnpm) does the OIDC exchange. prepublishOnly rebuilds dist/.
+      - run: npm publish --access public
+        if: startsWith(github.ref, 'refs/tags/')
