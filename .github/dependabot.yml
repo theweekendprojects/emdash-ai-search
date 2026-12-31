@@ -1,5 +1,4 @@
 # Dependabot keeps dev dependencies and GitHub Actions current (weekly, grouped).
-# @rolldown/binding-darwin-x64 is a dev-machine platform pin (Intel Mac), not a real dependency: ignored.
 version: 2
 updates:
   - package-ecosystem: "npm"
@@ -9,8 +8,6 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
-    ignore:
-      - dependency-name: "@rolldown/binding-darwin-x64"
     groups:
       emdash:
         patterns:

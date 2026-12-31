@@ -30,10 +30,7 @@ jobs:
       - name: Tag must match package.json version
         if: startsWith(github.ref, 'refs/tags/')
         run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
-      # ponytail: the darwin-x64 rolldown binding is a dev-machine pin (Intel Mac) and cannot install on Linux,
-      # so CI drops it before installing. Remove this step if that devDependency goes away.
-      - run: npm pkg delete "devDependencies.@rolldown/binding-darwin-x64"
-      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
       # The repo has no vitest files (`pnpm test` exits 1 on "No test files found"); the self-check is the gate.
       - run: pnpm run self-check
